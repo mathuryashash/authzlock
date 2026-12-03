@@ -3,7 +3,7 @@ reads to the repo, commands are fixed templates, unknown tools/bad args return e
 import json
 import subprocess
 import sys
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 ARTIFACTS = Path(".authzlock") / "artifacts"
 ENGINE = Path(__file__).resolve().parent.parent / "authzlock.py"
@@ -31,7 +31,8 @@ SCHEMAS = [
 
 
 def jail(root: Path, rel: str) -> Path:
-    if not rel or Path(rel).is_absolute() or Path(rel).drive:
+    # PureWindowsPath catches drive and UNC paths (C:/x, \\host\x) on Linux too, where Path(rel) calls them relative.
+    if not rel or Path(rel).is_absolute() or Path(rel).drive or PureWindowsPath(rel).drive:
         raise ValueError(f"path must be relative: {rel!r}")
     root = root.resolve()
     p = (root / rel).resolve()
