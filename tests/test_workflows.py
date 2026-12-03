@@ -12,7 +12,7 @@ def read(name):
 
 def test_all_workflows_pinned_least_privilege_no_pull_request_target():
     files = sorted(WF.glob("*.yml"))
-    assert {f.name for f in files} == {"authz-probe.yml", "authz-comment.yml", "authz-agent.yml", "replay.yml"}
+    assert {f.name for f in files} == {"authz-probe.yml", "authz-comment.yml", "authz-agent.yml", "replay.yml", "tests.yml"}
     for f in files:
         s = f.read_text()
         assert "pull_request_target" not in s
@@ -58,3 +58,9 @@ def test_replay_workflow_is_keyless():
     s = read("replay.yml")
     assert "secrets." not in s and "NEBIUS" not in s and "TAVILY" not in s and "pull_request" not in s
     assert "python3 replay.py site" in s
+
+def test_tests_workflow_is_keyless():
+    s = read("tests.yml")
+    assert "secrets." not in s and "NEBIUS" not in s and "TAVILY" not in s
+    assert re.search(r"^permissions:\s*\n\s+contents: read\s*$", s, re.M)
+    assert "pytest tests" in s
